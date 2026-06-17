@@ -1,0 +1,102 @@
+import time
+import random
+
+def play_game():
+    player_base_hp = 100
+    elixir = 5
+    wave = 1
+    
+    player_units = []
+    enemy_units = []
+    
+    print("=== 텍스트 클래시 로얄에 오신 것을 환영합니다! ===")
+    print("기지를 방어하고 다가오는 적들을 물리치세요.\n")
+    
+    # 기지 체력이 남아있는 동안 게임 진행
+    while player_base_hp > 0:
+        print(f"\n{'-'*10} [ 웨이브 {wave} ] {'-'*10}")
+        print(f"🏰 나의 기지 체력: {player_base_hp} | 💧 엘릭서: {elixir}/10")
+        
+        # 턴마다 엘릭서 1씩 회복 (최대 10)
+        if elixir < 10:
+            elixir += 1
+            
+        # 필드에 적이 없으면 새로운 웨이브 생성 (점점 강해짐)
+        if len(enemy_units) == 0:
+            # 웨이브에 비례해 스탯 증가
+            enemy_hp = 10 + (wave * 5)
+            enemy_dmg = 2 + (wave * 2)
+            enemy_count = random.randint(1, 1 + wave // 2) # 웨이브가 오를수록 마릿수 증가
+            
+            for _ in range(enemy_count):
+                enemy_units.append({"name": f"고블린(Lv.{wave})", "hp": enemy_hp, "dmg": enemy_dmg})
+            print(f"⚠️ 경고: 강력해진 적 {enemy_count}마리가 나타났습니다!")
+
+        # 플레이어 턴 (카드 선택)
+        print("\n[사용 가능한 카드]")
+        print("1. ⚔️ 기사 (비용: 3, 체력: 20, 공격력: 5) - 든든한 탱커")
+        print("2. 🏹 아처 (비용: 2, 체력: 10, 공격력: 8) - 강력한 딜러")
+        print("3. ⏳ 대기 (엘릭서 모으기)")
+        
+        choice = input("행동을 선택하세요 (1/2/3): ")
+        
+        if choice == '1':
+            if elixir >= 3:
+                player_units.append({"name": "기사", "hp": 20, "dmg": 5})
+                elixir -= 3
+                print("⚔️ 기사를 소환했습니다!")
+            else:
+                print("💧 엘릭서가 부족합니다! 턴을 넘깁니다.")
+        elif choice == '2':
+            if elixir >= 2:
+                player_units.append({"name": "아처", "hp": 10, "dmg": 8})
+                elixir -= 2
+                print("🏹 아처를 소환했습니다!")
+            else:
+                print("💧 엘릭서가 부족합니다! 턴을 넘깁니다.")
+        else:
+            print("⏳ 엘릭서를 아끼며 턴을 넘깁니다.")
+            
+        time.sleep(0.5)
+            
+        # 전투 페이즈
+        print("\n[ 전투 진행 결과 ]")
+        
+        # 1. 플레이어 유닛이 적을 공격
+        for p_unit in player_units:
+            if enemy_units:
+                target = enemy_units[0]
+                target['hp'] -= p_unit['dmg']
+                print(f"👉 나의 [{p_unit['name']}]이(가) [{target['name']}] 공격! ({p_unit['dmg']} 피해)")
+                if target['hp'] <= 0:
+                    print(f"💀 [{target['name']}] 처치!")
+                    enemy_units.pop(0)
+
+        # 2. 적 유닛이 아군 유닛 또는 기지를 공격
+        for e_unit in enemy_units:
+            if player_units:
+                target = player_units[0]
+                target['hp'] -= e_unit['dmg']
+                print(f"💥 적 [{e_unit['name']}]이(가) 나의 [{target['name']}] 공격! ({e_unit['dmg']} 피해)")
+                if target['hp'] <= 0:
+                    print(f"✝️ 나의 [{target['name']}] 전사!")
+                    player_units.pop(0)
+            else:
+                player_base_hp -= e_unit['dmg']
+                print(f"🔥 적 [{e_unit['name']}]이(가) 기지를 공격! (기지 체력 -{e_unit['dmg']})")
+                
+        # 웨이브 클리어 체크
+        if len(enemy_units) == 0:
+            print(f"\n🎉 웨이브 {wave} 클리어!")
+            wave += 1
+            elixir = min(10, elixir + 2) # 웨이브 클리어 보너스 엘릭서
+            time.sleep(1)
+
+    # 게임 종료
+    print("\n" + "="*30)
+    print("🚨 게임 오버! 기지가 파괴되었습니다.")
+    print(f"🏆 최종 도달 웨이브: {wave}")
+    print("="*30)
+
+if __name__ == "__main__":
+    play_game()
